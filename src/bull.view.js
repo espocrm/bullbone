@@ -1530,14 +1530,6 @@ class View {
      * @return {Object.<string, *>}
      */
     _getData() {
-        if (this.options.data) {
-            if (typeof this.options.data === 'function') {
-                return this.options.data();
-            }
-
-            return this.options.data;
-        }
-
         if (typeof this.data === 'function') {
             return this.data();
         }
