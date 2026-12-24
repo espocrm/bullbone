@@ -31,7 +31,7 @@ class Factory {
      *   resources?: {
      *       loaders?: {
      *           template?: function(string, function(string)),
-     *           layoutTemplate?: function(string, function(string)),
+     *           layoutTemplate?: function(string, function(string | (function(Object): string))),
      *       }
      *   },
      *   preCompiledTemplates?: Object.<string, function()>,

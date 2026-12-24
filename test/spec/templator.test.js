@@ -63,4 +63,28 @@ describe('Templator', () => {
 		expect(templator._buildTemplate.calls.first().args[1].some).toBe('test');
 		expect(template).toBe('test');
 	});
+
+	it ('should build template from a function layout template', () => {
+		const layoutTemplate = jasmine.createSpy('layoutTemplate').and.callFake(data => data.type + ':' + data.some);
+
+		loader.load.and.callFake((type, name, callback) => callback(layoutTemplate));
+
+		templator.compilable = false;
+
+		const results = [];
+
+		['one', 'two'].forEach(some => {
+			templator.getTemplate(undefined, {
+				data: {some: some},
+				layout: {type: 'custom'},
+			}, t => results.push(t));
+		});
+
+		expect(results).toEqual(['custom:one', 'custom:two']);
+		expect(layoutTemplate.calls.count()).toBe(2);
+
+		// The second call uses the cached function.
+		expect(loader.load.calls.count()).toBe(1);
+		expect(loader.load.calls.first().args.slice(0, 2)).toEqual(['layoutTemplate', 'custom']);
+	});
 });

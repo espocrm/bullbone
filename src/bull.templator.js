@@ -116,6 +116,11 @@ class Templator {
         return false;
     }
 
+    /**
+     * @param {string} layoutType
+     * @return {string | (function(): string) | boolean}
+     * @private
+     */
     _getCachedLayoutTemplate(layoutType) {
         if (layoutType in this._layoutTemplates) {
             return this._layoutTemplates[layoutType];
@@ -131,29 +136,35 @@ class Templator {
     _buildTemplate(layoutDefs, data, callback) {
         let layoutType = layoutDefs.type || 'default';
 
-        const proceed = layoutTemplate => {
+        /**
+         * @param {(function(...): string) | string} input
+         */
+        const proceed = input => {
             let injection = _.extend(layoutDefs, data || {});
-            let template = _.template(layoutTemplate, injection);
 
-            if (typeof template === 'function') {
-                template = template(injection);
+            let func;
+
+            if (typeof input === 'function') {
+                func = input;
+            } else {
+                func = _.template(input);
             }
 
-            callback(template);
+            callback(func(injection));
         };
 
-        let layoutTemplate = this._getCachedLayoutTemplate(layoutType);
+        const cached = this._getCachedLayoutTemplate(layoutType);
 
-        if (layoutTemplate) {
-            proceed(layoutTemplate);
+        if (cached) {
+            proceed(cached);
 
             return;
         }
 
-        this._loader.load('layoutTemplate', layoutType, layoutTemplate => {
-            this._cacheLayoutTemplate(layoutType, layoutTemplate);
+        this._loader.load('layoutTemplate', layoutType, item => {
+            this._cacheLayoutTemplate(layoutType, item);
 
-            proceed(layoutTemplate);
+            proceed(item);
         });
     }
 }
