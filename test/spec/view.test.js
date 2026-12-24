@@ -1471,4 +1471,62 @@ describe('View', function () {
 
         container.remove();
     });
+
+    it('should render precompiled template content', async () => {
+        const container = document.createElement('div');
+        container.id = 'test-root'
+
+        document.body.append(container);
+
+        class View1 extends View {
+            templateContent = Handlebars.compile('<span>{{name}}</span>')
+
+            data() {
+                return {name: '<test>'};
+            }
+        }
+
+        spyOn(viewData.templator, 'compileTemplate');
+
+        const view = new View1({fullSelector: '#test-root'});
+
+        view._initialize(viewData);
+
+        await view.render();
+
+        expect(container.innerHTML).toBe('<span>&lt;test&gt;</span>');
+        expect(viewData.templator.compileTemplate).not.toHaveBeenCalled();
+
+        container.remove();
+    });
+
+    it('should render precompiled template content set in setup', async () => {
+        const container = document.createElement('div');
+        container.id = 'test-root'
+
+        document.body.append(container);
+
+        class View1 extends View {
+            data() {
+                return {name: 'test'};
+            }
+
+            setup() {
+                this.setTemplateContent(Handlebars.compile('<span>{{name}}</span>'));
+            }
+        }
+
+        spyOn(viewData.templator, 'compileTemplate');
+
+        const view = new View1({fullSelector: '#test-root'});
+
+        view._initialize(viewData);
+
+        await view.render();
+
+        expect(container.innerHTML).toBe('<span>test</span>');
+        expect(viewData.templator.compileTemplate).not.toHaveBeenCalled();
+
+        container.remove();
+    });
 });

@@ -665,7 +665,10 @@ class View {
          */
         this._template = this.templateContent || this._template;
 
-        if (this._template != null && this._templator.compilable) {
+        if (typeof this._template === 'function') {
+            // Precompiled when transpiling.
+            this._templateCompiled = this._template;
+        } else if (this._template != null && this._templator.compilable) {
             /** @private */
             this._templateCompiled = this._templator.compileTemplate(this._template);
         }
@@ -1844,11 +1847,7 @@ class View {
      * @param {function(*)} callback
      */
     _getTemplate(callback) {
-        if (
-            this._templator &&
-            this._templator.compilable &&
-            this._templateCompiled !== null
-        ) {
+        if (this._templateCompiled !== null) {
             callback(this._templateCompiled);
 
             return;
@@ -2411,6 +2410,13 @@ class View {
      * @param {string} templateContent
      */
     setTemplateContent(templateContent) {
+        if (typeof templateContent === 'function') {
+            // Precompiled when transpiling.
+            this._templateCompiled = templateContent;
+
+            return;
+        }
+
         this._templateCompiled = this._templator.compileTemplate(templateContent);
     }
 
