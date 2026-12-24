@@ -663,7 +663,7 @@ class View {
          * @type {string|null}
          * @private
          */
-        this._template = this.templateContent || this.options.templateContent || this._template;
+        this._template = this.templateContent || this._template;
 
         if (this._template != null && this._templator.compilable) {
             /** @private */
