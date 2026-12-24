@@ -1529,4 +1529,90 @@ describe('View', function () {
 
         container.remove();
     });
+
+    it('should render precompiled template', async () => {
+        const container = document.createElement('div');
+        container.id = 'test-root'
+
+        document.body.append(container);
+
+        class View1 extends View {
+            template = Handlebars.compile('<span>{{name}}</span>')
+
+            data() {
+                return {name: '<test>'};
+            }
+        }
+
+        const view = new View1({fullSelector: '#test-root'});
+
+        view._initialize(viewData);
+
+        await view.render();
+
+        expect(container.innerHTML).toBe('<span>&lt;test&gt;</span>');
+
+        container.remove();
+    });
+
+    it('should override precompiled template with template content', async () => {
+        const container = document.createElement('div');
+        container.id = 'test-root'
+
+        document.body.append(container);
+
+        class View1 extends View {
+            template = Handlebars.compile('parent')
+        }
+
+        class View2 extends View1 {
+            templateContent = 'child'
+        }
+
+        const view = new View2({fullSelector: '#test-root'});
+
+        view._initialize(viewData);
+
+        await view.render();
+
+        expect(container.innerHTML).toBe('child');
+
+        container.remove();
+    });
+
+    it('should switch precompiled templates', async () => {
+        const container = document.createElement('div');
+        container.id = 'test-root'
+
+        document.body.append(container);
+
+        class View1 extends View {
+            setup() {
+                this.setTemplate(Handlebars.compile('detail'));
+            }
+        }
+
+        const view = new View1({fullSelector: '#test-root'});
+
+        view._initialize(viewData);
+
+        await view.render();
+
+        expect(container.innerHTML).toBe('detail');
+
+        view.setTemplate(Handlebars.compile('edit'));
+
+        await view.reRender();
+
+        expect(container.innerHTML).toBe('edit');
+
+        // Content takes precedence over a template.
+        view.setTemplateContent('content');
+
+        await view.reRender();
+
+        expect(container.innerHTML).toBe('content');
+
+        container.remove();
+    });
 });
