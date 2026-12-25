@@ -82,7 +82,8 @@ class Templator {
                 return;
             }
 
-            if (this.compilable) {
+            // A function is an already compiled template.
+            if (this.compilable && typeof template !== 'function') {
                 template = this.compileTemplate(template);
             }
 

@@ -87,4 +87,20 @@ describe('Templator', () => {
 		expect(loader.load.calls.count()).toBe(1);
 		expect(loader.load.calls.first().args.slice(0, 2)).toEqual(['layoutTemplate', 'custom']);
 	});
+
+	it ('should not compile a loaded template that is a function', () => {
+		const compiled = () => 'test';
+
+		loader.load.and.callFake((type, name, callback) => callback(compiled));
+		spyOn(templator, 'compileTemplate');
+
+		const results = [];
+
+		templator.getTemplate('test', null, t => results.push(t));
+		templator.getTemplate('test', null, t => results.push(t));
+
+		expect(results).toEqual([compiled, compiled]);
+		expect(templator.compileTemplate).not.toHaveBeenCalled();
+		expect(loader.load.calls.count()).toBe(1);
+	});
 });
