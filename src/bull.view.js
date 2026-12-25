@@ -1861,14 +1861,14 @@ class View {
             return;
         }
 
+        const templateName = this._getTemplateName();
+
         // A precompiled template. Not exposed in the types intentionally.
-        if (typeof this.template === 'function') {
-            callback(this.template);
+        if (typeof templateName === 'function') {
+            callback(templateName);
 
             return;
         }
-
-        const templateName = this._getTemplateName();
 
         if (
             templateName &&

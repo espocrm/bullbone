@@ -1615,4 +1615,30 @@ describe('View', function () {
 
         container.remove();
     });
+
+    it('should render precompiled template returned by _getTemplateName', async () => {
+        const container = document.createElement('div');
+        container.id = 'test-root'
+
+        document.body.append(container);
+
+        class View1 extends View {
+            template = Handlebars.compile('default')
+            template1 = Handlebars.compile('variant')
+
+            _getTemplateName() {
+                return this.template1;
+            }
+        }
+
+        const view = new View1({fullSelector: '#test-root'});
+
+        view._initialize(viewData);
+
+        await view.render();
+
+        expect(container.innerHTML).toBe('variant');
+
+        container.remove();
+    });
 });
