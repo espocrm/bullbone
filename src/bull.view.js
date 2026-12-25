@@ -294,18 +294,20 @@ class View {
     element
 
     /**
-     * A template name/path. Prefer `templateContent` instead.
+     * A template name/path or a tagged template. Prefer tagged.
      *
-     * @type {string|null}
+     * @type {string | null}
      * @protected
      */
     template = null
 
     /**
-     * Template content. Alternative to specifying a template name/path.
+     * Template content. Alternative to `template`.
+     * Use `template` with `hbs` tag instead.
      *
-     * @type {string|null}
+     * @type {string | (function(Record<string, any>): string) | null}
      * @protected
+     * @internal
      */
     templateContent = null
 
@@ -411,7 +413,7 @@ class View {
     _helper = null
 
     /**
-     * @type {string|null}
+     * @type {string | (function(Record<string, any>): string) | null}
      * @private
      */
     _template = null
@@ -432,7 +434,10 @@ class View {
      * @private
      */
     _layouter = null
-    /** @private */
+    /**
+     * @private
+     * @type {(function(Record<string, any>): string) | null}
+     */
     _templateCompiled = null
     /** @private */
     _parentView = null
@@ -659,17 +664,13 @@ class View {
          * @type {Object|null}
          */
         this.layoutData = this.options.layoutData || this.layoutData;
-        /**
-         * @type {string|null}
-         * @private
-         */
+
         this._template = this.templateContent || this._template;
 
         if (typeof this._template === 'function') {
             // Precompiled when transpiling.
             this._templateCompiled = this._template;
         } else if (this._template != null && this._templator.compilable) {
-            /** @private */
             this._templateCompiled = this._templator.compileTemplate(this._template);
         }
 
@@ -2399,7 +2400,7 @@ class View {
     }
 
     /**
-     * Set a template. Experimental.
+     * Set a template.
      *
      * @protected
      * @param {string} [template]
@@ -2411,10 +2412,11 @@ class View {
     }
 
     /**
-     * Set template content. Experimental.
+     * Set a template content.
      *
      * @protected
-     * @param {string} templateContent
+     * @param {string | (function(Record<string, any>): string)} templateContent
+     * @internal
      */
     setTemplateContent(templateContent) {
         if (typeof templateContent === 'function') {
